@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+
+<meta name="author" content="J. S. Akosa, F. Bilson Darku, J. Waddell, &amp; M. O’Callaghan" />
+
+
+<title>Descriptive Statistics in R, Practice Problem</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+<script src="../../assets/rmd/b82d238d4e31.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="stylesheet" href="../../assets/rmd/07b206e5a968.css">
+<script src="../../assets/rmd/6c264e0e0026.js"></script>
+<script src="../../assets/rmd/d86bff753be2.js"></script>
+<script src="../../assets/rmd/935cf1fbeff3.js"></script>
+<style>h1 {font-size: 34px;}
+h1.title {font-size: 38px;}
+h2 {font-size: 30px;}
+h3 {font-size: 24px;}
+h4 {font-size: 18px;}
+h5 {font-size: 16px;}
+h6 {font-size: 12px;}
+code {color: inherit; background-color: rgba(0, 0, 0, 0.04);}
+pre:not([class]) { background-color: white }</style>
+<script src="../../assets/rmd/3d908da9b11e.js"></script>
+<style type="text/css">
+
+.tocify {
+width: 20%;
+max-height: 90%;
+overflow: auto;
+margin-left: 2%;
+position: fixed;
+border: 1px solid #ccc;
+border-radius: 6px;
+}
+
+.tocify ul, .tocify li {
+list-style: none;
+margin: 0;
+padding: 0;
+border: none;
+line-height: 30px;
+}
+
+.tocify-header {
+text-indent: 10px;
+}
+
+.tocify-subheader {
+text-indent: 20px;
+display: none;
+}
+
+.tocify-subheader li {
+font-size: 12px;
+}
+
+.tocify-subheader .tocify-subheader {
+text-indent: 30px;
+}
+.tocify-subheader .tocify-subheader .tocify-subheader {
+text-indent: 40px;
+}
+.tocify-subheader .tocify-subheader .tocify-subheader .tocify-subheader {
+text-indent: 50px;
+}
+.tocify-subheader .tocify-subheader .tocify-subheader .tocify-subheader .tocify-subheader {
+text-indent: 60px;
+}
+
+.tocify .tocify-item > a, .tocify .nav-list .nav-header {
+margin: 0px;
+}
+
+.tocify .tocify-item a, .tocify .list-group-item {
+padding: 5px;
+}
+.tocify .nav-pills > li {
+float: none;
+}
+
+
+</style>
+<script src="../../assets/rmd/4e027e8c5976.js"></script>
+<script src="../../assets/rmd/77fb30a544a9.js"></script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<link rel="stylesheet" href="../../assets/rmd/388884e69deb.css">
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    for (var j = 0; j < rules.length; j++) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") continue;
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') continue;
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+
+
+
+<style type="text/css">
+.main-container {
+max-width: 940px;
+margin-left: auto;
+margin-right: auto;
+}
+img {
+max-width:100%;
+}
+.tabbed-pane {
+padding-top: 12px;
+}
+.html-widget {
+margin-bottom: 20px;
+}
+button.code-folding-btn:focus {
+outline: none;
+}
+summary {
+display: list-item;
+}
+details > summary > p:only-child {
+display: inline;
+}
+pre code {
+padding: 0;
+}
+</style>
+
+
+
+<!-- tabsets -->
+
+<style type="text/css">
+.tabset-dropdown > .nav-tabs {
+display: inline-table;
+max-height: 500px;
+min-height: 44px;
+overflow-y: auto;
+border: 1px solid #ddd;
+border-radius: 4px;
+}
+.tabset-dropdown > .nav-tabs > li.active:before {
+content: "";
+font-family: 'Glyphicons Halflings';
+display: inline-block;
+padding: 10px;
+border-right: 1px solid #ddd;
+}
+.tabset-dropdown > .nav-tabs.nav-tabs-open > li.active:before {
+content: "";
+border: none;
+}
+.tabset-dropdown > .nav-tabs.nav-tabs-open:before {
+content: "";
+font-family: 'Glyphicons Halflings';
+display: inline-block;
+padding: 10px;
+border-right: 1px solid #ddd;
+}
+.tabset-dropdown > .nav-tabs > li.active {
+display: block;
+}
+.tabset-dropdown > .nav-tabs > li > a,
+.tabset-dropdown > .nav-tabs > li > a:focus,
+.tabset-dropdown > .nav-tabs > li > a:hover {
+border: none;
+display: inline-block;
+border-radius: 4px;
+background-color: transparent;
+}
+.tabset-dropdown > .nav-tabs.nav-tabs-open > li {
+display: block;
+float: none;
+}
+.tabset-dropdown > .nav-tabs > li {
+display: none;
+}
+</style>
+
+<!-- code folding -->
+
+
+
+<style type="text/css">
+#TOC {
+margin: 25px 0px 20px 0px;
+}
+@media (max-width: 768px) {
+#TOC {
+position: relative;
+width: 100%;
+}
+}
+@media print {
+.toc-content {
+
+float: right;
+}
+}
+.toc-content {
+padding-left: 30px;
+padding-right: 40px;
+}
+div.main-container {
+max-width: 1200px;
+}
+div.tocify {
+width: 20%;
+max-width: 260px;
+max-height: 85%;
+}
+@media (min-width: 768px) and (max-width: 991px) {
+div.tocify {
+width: 25%;
+}
+}
+@media (max-width: 767px) {
+div.tocify {
+width: 100%;
+max-width: none;
+}
+}
+.tocify ul, .tocify li {
+line-height: 20px;
+}
+.tocify-subheader .tocify-item {
+font-size: 0.90em;
+}
+.tocify .list-group-item {
+border-radius: 0px;
+}
+</style>
+
+
+
+</head>
+
+<body>
+
+
+<div class="container-fluid main-container">
+
+
+<!-- setup 3col/9col grid for toc_float and main content  -->
+<div class="row">
+<div class="col-xs-12 col-sm-4 col-md-3">
+<div id="TOC" class="tocify">
+</div>
+</div>
+
+<div class="toc-content col-xs-12 col-sm-8 col-md-9">
+
+
+
+
+<div id="header">
+
+
+
+<h1 class="title toc-ignore">Descriptive Statistics in R, Practice
+Problem</h1>
+<h3 class="subtitle">ITAO 20200: Foundations of Statistics</h3>
+<h4 class="author">J. S. Akosa, F. Bilson Darku, J. Waddell, &amp; M.
+O’Callaghan</h4>
+
+</div>
+
+
+<p>Let’s suppose that last year’s final exam had two versions: one
+printed on yellow paper, and one printed on white paper. The following
+data represents a few observations from a random group of students who
+took the exam:</p>
+<table>
+<thead>
+<tr class="header">
+<th align="center">student</th>
+<th align="left">sex</th>
+<th align="left">color</th>
+<th align="center">mc</th>
+<th align="center">calc</th>
+<th align="center">essay</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="center">1</td>
+<td align="left">Male</td>
+<td align="left">White</td>
+<td align="center">9</td>
+<td align="center">40</td>
+<td align="center">1</td>
+</tr>
+<tr class="even">
+<td align="center">2</td>
+<td align="left">Male</td>
+<td align="left">Yellow</td>
+<td align="center">13</td>
+<td align="center">45</td>
+<td align="center">1</td>
+</tr>
+<tr class="odd">
+<td align="center">3</td>
+<td align="left">Female</td>
+<td align="left">White</td>
+<td align="center">12</td>
+<td align="center">55</td>
+<td align="center">4</td>
+</tr>
+<tr class="even">
+<td align="center">4</td>
+<td align="left">Male</td>
+<td align="left">Yellow</td>
+<td align="center">10</td>
+<td align="center">49</td>
+<td align="center">3</td>
+</tr>
+<tr class="odd">
+<td align="center">5</td>
+<td align="left">Female</td>
+<td align="left">White</td>
+<td align="center">15</td>
+<td align="center">59</td>
+<td align="center">5</td>
+</tr>
+<tr class="even">
+<td align="center">6</td>
+<td align="left">Male</td>
+<td align="left">White</td>
+<td align="center">12</td>
+<td align="center">61</td>
+<td align="center">5</td>
+</tr>
+<tr class="odd">
+<td align="center">7</td>
+<td align="left">Male</td>
+<td align="left">Yellow</td>
+<td align="center">9</td>
+<td align="center">59</td>
+<td align="center">3</td>
+</tr>
+<tr class="even">
+<td align="center">8</td>
+<td align="left">Female</td>
+<td align="left">Yellow</td>
+<td align="center">11</td>
+<td align="center">58</td>
+<td align="center">3</td>
+</tr>
+<tr class="odd">
+<td align="center">9</td>
+<td align="left">Female</td>
+<td align="left">Yellow</td>
+<td align="center">14</td>
+<td align="center">62</td>
+<td align="center">5</td>
+</tr>
+<tr class="even">
+<td align="center">10</td>
+<td align="left">Male</td>
+<td align="left">White</td>
+<td align="center">13</td>
+<td align="center">59</td>
+<td align="center">4</td>
+</tr>
+<tr class="odd">
+<td align="center">11</td>
+<td align="left">Female</td>
+<td align="left">Yellow</td>
+<td align="center">9</td>
+<td align="center">50</td>
+<td align="center">5</td>
+</tr>
+<tr class="even">
+<td align="center">12</td>
+<td align="left">Male</td>
+<td align="left">White</td>
+<td align="center">9</td>
+<td align="center">42</td>
+<td align="center">1</td>
+</tr>
+<tr class="odd">
+<td align="center">13</td>
+<td align="left">Male</td>
+<td align="left">White</td>
+<td align="center">11</td>
+<td align="center">40</td>
+<td align="center">5</td>
+</tr>
+<tr class="even">
+<td align="center">14</td>
+<td align="left">Male</td>
+<td align="left">White</td>
+<td align="center">14</td>
+<td align="center">65</td>
+<td align="center">2</td>
+</tr>
+<tr class="odd">
+<td align="center">15</td>
+<td align="left">Female</td>
+<td align="left">Yellow</td>
+<td align="center">10</td>
+<td align="center">59</td>
+<td align="center">4</td>
+</tr>
+<tr class="even">
+<td align="center">16</td>
+<td align="left">Male</td>
+<td align="left">White</td>
+<td align="center">8</td>
+<td align="center">49</td>
+<td align="center">3</td>
+</tr>
+<tr class="odd">
+<td align="center">17</td>
+<td align="left">Female</td>
+<td align="left">White</td>
+<td align="center">13</td>
+<td align="center">52</td>
+<td align="center">3</td>
+</tr>
+<tr class="even">
+<td align="center">18</td>
+<td align="left">Female</td>
+<td align="left">Yellow</td>
+<td align="center">15</td>
+<td align="center">54</td>
+<td align="center">2</td>
+</tr>
+<tr class="odd">
+<td align="center">19</td>
+<td align="left">Female</td>
+<td align="left">Yellow</td>
+<td align="center">10</td>
+<td align="center">54</td>
+<td align="center">1</td>
+</tr>
+<tr class="even">
+<td align="center">20</td>
+<td align="left">Female</td>
+<td align="left">Yellow</td>
+<td align="center">11</td>
+<td align="center">60</td>
+<td align="center">4</td>
+</tr>
+</tbody>
+</table>
+<p><strong>student</strong> differentiates between the students.</p>
+<p><strong>sex</strong> indicates the student’s reported gender (Male or
+Female).</p>
+<p><strong>color</strong> indicates paper color for the student’s exam
+(White or Yellow).</p>
+<p>Values for <strong>mc</strong> are the number of multiple choice
+<em>problems</em> they correctly answered. Each multiple choice problem
+is worth <strong>2</strong> points toward the final exam grade.</p>
+<p>Values for <strong>calculation</strong> are the number of points
+earned on the problems involving calculation on the test.</p>
+<p>Values entered for <strong>essay</strong> are the number of points
+earned on a short essay question.</p>
+<p>The <strong>totalscore</strong> variable sums up the points earned on
+the test for each student.</p>
+<div id="data-entry" class="section level2">
+<h2>Data Entry</h2>
+<p>The data above has been transformed into code for this problem. Copy
+and paste the following lines into an R Script file. Then, run these
+lines of code to create all 7 variables and compile them into a data
+frame.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>student <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">4</span>, <span class="dv">5</span>, <span class="dv">6</span>, <span class="dv">7</span>, <span class="dv">8</span>, <span class="dv">9</span>, <span class="dv">10</span>, <span class="dv">11</span>, <span class="dv">12</span>, <span class="dv">13</span>, <span class="dv">14</span>, <span class="dv">15</span>, <span class="dv">16</span>, <span class="dv">17</span>, <span class="dv">18</span>, <span class="dv">19</span>, <span class="dv">20</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>color <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;white&quot;</span>, <span class="st">&quot;yellow&quot;</span>, <span class="st">&quot;white&quot;</span>, <span class="st">&quot;yellow&quot;</span>, <span class="st">&quot;white&quot;</span>, <span class="st">&quot;white&quot;</span>, <span class="st">&quot;yellow&quot;</span>,</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>           <span class="st">&quot;yellow&quot;</span>, <span class="st">&quot;yellow&quot;</span>, <span class="st">&quot;white&quot;</span>, <span class="st">&quot;yellow&quot;</span>, <span class="st">&quot;white&quot;</span>, <span class="st">&quot;white&quot;</span>, <span class="st">&quot;white&quot;</span>,</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>           <span class="st">&quot;yellow&quot;</span>, <span class="st">&quot;white&quot;</span>, <span class="st">&quot;white&quot;</span>, <span class="st">&quot;yellow&quot;</span>, <span class="st">&quot;yellow&quot;</span>, <span class="st">&quot;yellow&quot;</span>)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>mc <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">9</span>, <span class="dv">13</span>, <span class="dv">12</span>, <span class="dv">10</span>, <span class="dv">15</span>, <span class="dv">12</span>, <span class="dv">9</span>, <span class="dv">11</span>, <span class="dv">14</span>, <span class="dv">13</span>, <span class="dv">9</span>, <span class="dv">9</span>, <span class="dv">11</span>, <span class="dv">14</span>, <span class="dv">10</span>, <span class="dv">8</span>, <span class="dv">13</span>, <span class="dv">15</span>, <span class="dv">10</span>, <span class="dv">11</span>)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>calculation <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">40</span>, <span class="dv">45</span>, <span class="dv">55</span>, <span class="dv">49</span>, <span class="dv">59</span>, <span class="dv">61</span>, <span class="dv">59</span>, <span class="dv">58</span>, <span class="dv">62</span>, <span class="dv">59</span>, <span class="dv">50</span>, <span class="dv">42</span>, <span class="dv">40</span>, <span class="dv">65</span>, <span class="dv">59</span>, </span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>                 <span class="dv">49</span>, <span class="dv">52</span>, <span class="dv">54</span>, <span class="dv">54</span>, <span class="dv">60</span>)</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>sex <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;male&quot;</span>, <span class="st">&quot;male&quot;</span>, <span class="st">&quot;female&quot;</span>, <span class="st">&quot;male&quot;</span>, <span class="st">&quot;female&quot;</span>, <span class="st">&quot;male&quot;</span>, <span class="st">&quot;male&quot;</span>, <span class="st">&quot;female&quot;</span>, </span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>         <span class="st">&quot;female&quot;</span>, <span class="st">&quot;male&quot;</span>, <span class="st">&quot;female&quot;</span>, <span class="st">&quot;male&quot;</span>, <span class="st">&quot;male&quot;</span>, <span class="st">&quot;male&quot;</span>, <span class="st">&quot;female&quot;</span>, <span class="st">&quot;male&quot;</span>, <span class="st">&quot;female&quot;</span>,</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>         <span class="st">&quot;female&quot;</span>, <span class="st">&quot;female&quot;</span>, <span class="st">&quot;female&quot;</span>)</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>essay <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">4</span>, <span class="dv">3</span>, <span class="dv">5</span>, <span class="dv">5</span>, <span class="dv">3</span>, <span class="dv">3</span>, <span class="dv">5</span>, <span class="dv">4</span>, <span class="dv">5</span>, <span class="dv">1</span>, <span class="dv">5</span>, <span class="dv">2</span>, <span class="dv">4</span>, <span class="dv">3</span>, <span class="dv">3</span>, <span class="dv">2</span>, <span class="dv">1</span>, <span class="dv">4</span>)</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>totalscore <span class="ot">&lt;-</span> mc<span class="sc">*</span><span class="dv">2</span> <span class="sc">+</span> calculation <span class="sc">+</span> essay</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>examGrades <span class="ot">&lt;-</span><span class="fu">data.frame</span>(student, color, mc, calculation, sex, essay, totalscore)</span></code></pre></div>
+<p>Your task is to write the code that performs the following analyses
+on this data. Then, use the output you have generated to answer the
+questions at the end of this practice problem. Some explicit code has
+been provided to you. Else, refer back to your initial handouts on R to
+complete the tasks, if needed.</p>
+</div>
+<div id="questions" class="section level2">
+<h2>Questions</h2>
+<ol style="list-style-type: decimal">
+<li><p>Using the <code>summary</code> command, get basic descriptive
+statistics about mc, calculation, essay, and totalscore. (Hint: you will
+have to run 4 separate commands.)</p></li>
+<li><p>Calculate the standard deviations for mc, calculation, essay, and
+totalscore. (Hint: you will have to run each variable
+separately.)</p></li>
+<li><p>Find the average totalscore on the exam based on the reported sex
+of the student. (Hint: this can be accomplished with a <code>by</code>
+command.)</p></li>
+<li><p>Find the average totalscore on the exam based on the paper color
+of the exam. (Hint: this can be accomplished with a <code>by</code>
+command.)</p></li>
+<li><p>How do both sex and paper color together impact scores? Create
+layered means tables for mc, calculation, essay, and total score. You
+should pattern your syntax after this example, created for mc:</p></li>
+</ol>
+<p><code>by(examGrades$mc, examGrades[, c(&quot;sex&quot;, &quot;color&quot;)], mean)</code></p>
+<p>Based on these analyses, answer the following questions.</p>
+<ol style="list-style-type: decimal">
+<li>Report the following values (2 decimals each, where necessary) for
+each of the variables:</li>
+</ol>
+<table>
+<thead>
+<tr class="header">
+<th align="center">var</th>
+<th align="left">Mean</th>
+<th align="left">SD</th>
+<th align="center">Min</th>
+<th align="center">Max</th>
+<th align="center">Median</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="center">mc</td>
+<td align="left">___</td>
+<td align="left">___</td>
+<td align="center">___</td>
+<td align="center">___</td>
+<td align="center">___</td>
+</tr>
+<tr class="even">
+<td align="center">calculation</td>
+<td align="left">___</td>
+<td align="left">___</td>
+<td align="center">___</td>
+<td align="center">___</td>
+<td align="center">___</td>
+</tr>
+<tr class="odd">
+<td align="center">essay</td>
+<td align="left">___</td>
+<td align="left">___</td>
+<td align="center">___</td>
+<td align="center">___</td>
+<td align="center">___</td>
+</tr>
+<tr class="even">
+<td align="center">totalscore</td>
+<td align="left">___</td>
+<td align="left">___</td>
+<td align="center">___</td>
+<td align="center">___</td>
+<td align="center">___</td>
+</tr>
+</tbody>
+</table>
+<ol start="2" style="list-style-type: decimal">
+<li><p>Based on sex, who had the higher totalscore: males or
+females?</p></li>
+<li><p>Based on paper color, which group had the higher total scores:
+white paper takers or yellow paper takers?</p></li>
+<li><p>What was the mean number of calculation points earned by males
+who took the test on white paper?</p></li>
+<li><p>What was the mean number of essay points earned by females who
+took the test on white paper?</p></li>
+<li><p>What was the mean number of mc problems earned by females who
+took the test on yellow paper?</p></li>
+<li><p>What was the mean totalscore earned by males who took the test on
+yellow paper?</p></li>
+</ol>
+</div>
+
+
+
+</div>
+</div>
+
+</div>
+
+<script>
+
+// add bootstrap table styles to pandoc tables
+function bootstrapStylePandocTables() {
+  $('tr.odd').parent('tbody').parent('table').addClass('table table-condensed');
+}
+$(document).ready(function () {
+  bootstrapStylePandocTables();
+});
+
+
+</script>
+
+<!-- tabsets -->
+
+<script>
+$(document).ready(function () {
+  window.buildTabsets("TOC");
+});
+
+$(document).ready(function () {
+  $('.tabset-dropdown > .nav-tabs > li').click(function () {
+    $(this).parent().toggleClass('nav-tabs-open');
+  });
+});
+</script>
+
+<!-- code folding -->
+
+<script>
+$(document).ready(function ()  {
+
+    // temporarily add toc-ignore selector to headers for the consistency with Pandoc
+    $('.unlisted.unnumbered').addClass('toc-ignore')
+
+    // move toc-ignore selectors from section div to header
+    $('div.section.toc-ignore')
+        .removeClass('toc-ignore')
+        .children('h1,h2,h3,h4,h5').addClass('toc-ignore');
+
+    // establish options
+    var options = {
+      selectors: "h1,h2,h3",
+      theme: "bootstrap3",
+      context: '.toc-content',
+      hashGenerator: function (text) {
+        return text.replace(/[.\\/?&!#<>]/g, '').replace(/\s/g, '_');
+      },
+      ignoreSelector: ".toc-ignore",
+      scrollTo: 0
+    };
+    options.showAndHide = true;
+    options.smoothScroll = true;
+
+    // tocify
+    var toc = $("#TOC").tocify(options).data("toc-tocify");
+});
+</script>
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+
+<meta name="author" content="J. S. Akosa, F. Bilson Darku, J. Waddell, M. O’Callaghan" />
+
+
+<title>Basic Numerical Descriptive Statistics</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+<script src="../../assets/rmd/b82d238d4e31.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="stylesheet" href="../../assets/rmd/07b206e5a968.css">
+<script src="../../assets/rmd/6c264e0e0026.js"></script>
+<script src="../../assets/rmd/d86bff753be2.js"></script>
+<script src="../../assets/rmd/935cf1fbeff3.js"></script>
+<style>h1 {font-size: 34px;}
+h1.title {font-size: 38px;}
+h2 {font-size: 30px;}
+h3 {font-size: 24px;}
+h4 {font-size: 18px;}
+h5 {font-size: 16px;}
+h6 {font-size: 12px;}
+code {color: inherit; background-color: rgba(0, 0, 0, 0.04);}
+pre:not([class]) { background-color: white }</style>
+<script src="../../assets/rmd/5f29a324c8af.js"></script>
+<style type="text/css">
+
+.tocify {
+width: 20%;
+max-height: 90%;
+overflow: auto;
+margin-left: 2%;
+position: fixed;
+border: 1px solid #ccc;
+border-radius: 6px;
+}
+
+.tocify ul, .tocify li {
+list-style: none;
+margin: 0;
+padding: 0;
+border: none;
+line-height: 30px;
+}
+
+.tocify-header {
+text-indent: 10px;
+}
+
+.tocify-subheader {
+text-indent: 20px;
+display: none;
+}
+
+.tocify-subheader li {
+font-size: 12px;
+}
+
+.tocify-subheader .tocify-subheader {
+text-indent: 30px;
+}
+.tocify-subheader .tocify-subheader .tocify-subheader {
+text-indent: 40px;
+}
+.tocify-subheader .tocify-subheader .tocify-subheader .tocify-subheader {
+text-indent: 50px;
+}
+.tocify-subheader .tocify-subheader .tocify-subheader .tocify-subheader .tocify-subheader {
+text-indent: 60px;
+}
+
+.tocify .tocify-item > a, .tocify .nav-list .nav-header {
+margin: 0px;
+}
+
+.tocify .tocify-item a, .tocify .list-group-item {
+padding: 5px;
+}
+.tocify .nav-pills > li {
+float: none;
+}
+
+
+</style>
+<script src="../../assets/rmd/4e027e8c5976.js"></script>
+<script src="../../assets/rmd/77fb30a544a9.js"></script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<link rel="stylesheet" href="../../assets/rmd/f0c433db61ec.css">
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+
+
+
+<style type="text/css">
+.main-container {
+max-width: 940px;
+margin-left: auto;
+margin-right: auto;
+}
+img {
+max-width:100%;
+}
+.tabbed-pane {
+padding-top: 12px;
+}
+.html-widget {
+margin-bottom: 20px;
+}
+button.code-folding-btn:focus {
+outline: none;
+}
+summary {
+display: list-item;
+}
+details > summary > p:only-child {
+display: inline;
+}
+pre code {
+padding: 0;
+}
+</style>
+
+
+
+<!-- tabsets -->
+
+<style type="text/css">
+.tabset-dropdown > .nav-tabs {
+display: inline-table;
+max-height: 500px;
+min-height: 44px;
+overflow-y: auto;
+border: 1px solid #ddd;
+border-radius: 4px;
+}
+.tabset-dropdown > .nav-tabs > li.active:before, .tabset-dropdown > .nav-tabs.nav-tabs-open:before {
+content: "\e259";
+font-family: 'Glyphicons Halflings';
+display: inline-block;
+padding: 10px;
+border-right: 1px solid #ddd;
+}
+.tabset-dropdown > .nav-tabs.nav-tabs-open > li.active:before {
+content: "\e258";
+font-family: 'Glyphicons Halflings';
+border: none;
+}
+.tabset-dropdown > .nav-tabs > li.active {
+display: block;
+}
+.tabset-dropdown > .nav-tabs > li > a,
+.tabset-dropdown > .nav-tabs > li > a:focus,
+.tabset-dropdown > .nav-tabs > li > a:hover {
+border: none;
+display: inline-block;
+border-radius: 4px;
+background-color: transparent;
+}
+.tabset-dropdown > .nav-tabs.nav-tabs-open > li {
+display: block;
+float: none;
+}
+.tabset-dropdown > .nav-tabs > li {
+display: none;
+}
+</style>
+
+<!-- code folding -->
+
+
+
+<style type="text/css">
+#TOC {
+margin: 25px 0px 20px 0px;
+}
+@media (max-width: 768px) {
+#TOC {
+position: relative;
+width: 100%;
+}
+}
+@media print {
+.toc-content {
+
+float: right;
+}
+}
+.toc-content {
+padding-left: 30px;
+padding-right: 40px;
+}
+div.main-container {
+max-width: 1200px;
+}
+div.tocify {
+width: 20%;
+max-width: 260px;
+max-height: 85%;
+}
+@media (min-width: 768px) and (max-width: 991px) {
+div.tocify {
+width: 25%;
+}
+}
+@media (max-width: 767px) {
+div.tocify {
+width: 100%;
+max-width: none;
+}
+}
+.tocify ul, .tocify li {
+line-height: 20px;
+}
+.tocify-subheader .tocify-item {
+font-size: 0.90em;
+}
+.tocify .list-group-item {
+border-radius: 0px;
+}
+</style>
+
+
+
+</head>
+
+<body>
+
+
+<div class="container-fluid main-container">
+
+
+<!-- setup 3col/9col grid for toc_float and main content  -->
+<div class="row">
+<div class="col-xs-12 col-sm-4 col-md-3">
+<div id="TOC" class="tocify">
+</div>
+</div>
+
+<div class="toc-content col-xs-12 col-sm-8 col-md-9">
+
+
+
+
+<div id="header">
+
+
+
+<h1 class="title toc-ignore">Basic Numerical Descriptive Statistics</h1>
+<h3 class="subtitle">ITAO 20200: Foundations of Statistics</h3>
+<h4 class="author">J. S. Akosa, F. Bilson Darku, J. Waddell, M.
+O’Callaghan</h4>
+
+</div>
+
+
+<div id="bank-salaries-data-set" class="section level2">
+<h2>Bank Salaries Data Set</h2>
+<p>This bank employee dataset contains information on individual
+employees. Each row represents one employee, with variables capturing
+demographics, job roles, and experience. The dataset includes gender
+information, education level (EducLev), and whether the job is
+IT-related (IT_Job). It also includes the employee’s JobGrade, ranging
+from 1 (lowest) to 6 (highest), as well as their years of experience at
+the current bank (YrsExper), years of experience at another bank
+(YrsPrior), and age.</p>
+<p>To read in the data set, the following command line is used:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a>bank <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">&quot;https://www.crc.nd.edu/~jakosa/ITAO_20200/Data/SalaryData.csv&quot;</span>)</span></code></pre></div>
+<p>We will use education level (EducLev) at the end of this guide.
+Education level is an ordinal variable, and displays using this variable
+should reflect this natural ordering. However, since the default in R is
+to display categories in alphabetical order, we need to change the
+ordering so that it reflects what we expect to see from increasing
+amounts of education.</p>
+<p>The <code>factor</code> command will create a custom arrangement of
+category labels.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a>bank<span class="sc">$</span>EducLev <span class="ot">&lt;-</span> <span class="fu">factor</span>(bank<span class="sc">$</span>EducLev, <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">&quot;HS Diploma&quot;</span>, <span class="st">&quot;Some College&quot;</span>, </span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a>                                                <span class="st">&quot;College Degree&quot;</span>, <span class="st">&quot;Some Grad&quot;</span>, </span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a>                                                <span class="st">&quot;Grad Degree&quot;</span>))</span></code></pre></div>
+</div>
+<div id="summary-command" class="section level2">
+<h2>Summary Command</h2>
+<p>To generate some quick descriptive statistics for a numeric variable,
+use the <strong>summary</strong> command. Output appears in the Console
+window. <code>summary</code> provides the mean and typical 5-number
+summary (minimum, maximum, quartile 1, quartile 2 (aka, the median), and
+quartile 3) of the named variable. The code chunk below demonstrates how
+it can be run for each variable individually.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="fu">summary</span>(bank<span class="sc">$</span>Salary)</span></code></pre></div>
+<pre><code>##    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
+##   26700   33000   37000   39922   44000   97000</code></pre>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="fu">summary</span>(bank<span class="sc">$</span>YrsExper)</span></code></pre></div>
+<pre><code>##    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
+##    2.00    5.00    8.00    9.67   13.00   39.00</code></pre>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a><span class="fu">summary</span>(bank<span class="sc">$</span>Age)</span></code></pre></div>
+<pre><code>##    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
+##    22.0    32.0    38.5    40.4    47.2    65.0</code></pre>
+<p>If you wanted to run this command one time for all the variables, it
+can be combined together in the following way. Inside the left
+parenthesis, type the name of the data frame (<em>bank</em>), and then
+open up a bracket. Brackets tell R what rows and columns to use from a
+data frame in a particular analysis. Row and column information is
+separated by a comma. Since we want R to use information from all the
+rows, we leave a blank space before the comma. Variables are stored in
+columns, so now it is time to name the variables. They are combined
+together with a <code>c</code> command, putting all names in quotation
+marks and separating each variable name with a comma. When all variables
+have been listed, the <code>c</code> command is closed with a right
+parenthesis, then the right bracket is used to close the selection
+criteria. Finally, another right parenthesis is used to close the
+summary command.</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a><span class="fu">summary</span>(bank[,<span class="fu">c</span>(<span class="st">&quot;Salary&quot;</span>,<span class="st">&quot;YrsExper&quot;</span>,<span class="st">&quot;Age&quot;</span>)])</span></code></pre></div>
+<pre><code>##      Salary         YrsExper          Age      
+##  Min.   :26700   Min.   : 2.00   Min.   :22.0  
+##  1st Qu.:33000   1st Qu.: 5.00   1st Qu.:32.0  
+##  Median :37000   Median : 8.00   Median :38.5  
+##  Mean   :39922   Mean   : 9.67   Mean   :40.4  
+##  3rd Qu.:44000   3rd Qu.:13.00   3rd Qu.:47.2  
+##  Max.   :97000   Max.   :39.00   Max.   :65.0</code></pre>
+</div>
+<div id="measures-of-central-tendency" class="section level2">
+<h2>Measures of Central Tendency</h2>
+<p>Rather than get a summary like this when an individual piece of
+information is needed, specific commands can be run to generate
+values.</p>
+<p>The <strong>mean</strong> (or arithmetic average):</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a><span class="fu">mean</span>(bank<span class="sc">$</span>Salary)</span></code></pre></div>
+<pre><code>## [1] 39922</code></pre>
+<div style="page-break-after: always;"></div>
+<p>The <strong>median</strong> (50th percentile, or Quartile 2):</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a><span class="fu">median</span>(bank<span class="sc">$</span>Salary)</span></code></pre></div>
+<pre><code>## [1] 37000</code></pre>
+<p>There is no specific code in R for the <strong>mode</strong>, but a
+function can be written to find it. This was obtained from
+tutorialspoint.com.</p>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" tabindex="-1"></a><span class="co"># Create the function.</span></span>
+<span id="cb15-2"><a href="#cb15-2" tabindex="-1"></a>getmode <span class="ot">&lt;-</span> <span class="cf">function</span>(v) {</span>
+<span id="cb15-3"><a href="#cb15-3" tabindex="-1"></a>   uniqv <span class="ot">&lt;-</span> <span class="fu">unique</span>(v)</span>
+<span id="cb15-4"><a href="#cb15-4" tabindex="-1"></a>   uniqv[<span class="fu">which.max</span>(<span class="fu">tabulate</span>(<span class="fu">match</span>(v, uniqv)))]}</span>
+<span id="cb15-5"><a href="#cb15-5" tabindex="-1"></a></span>
+<span id="cb15-6"><a href="#cb15-6" tabindex="-1"></a><span class="co"># Create a vector with your data.</span></span>
+<span id="cb15-7"><a href="#cb15-7" tabindex="-1"></a>v <span class="ot">&lt;-</span> bank<span class="sc">$</span>Salary</span>
+<span id="cb15-8"><a href="#cb15-8" tabindex="-1"></a></span>
+<span id="cb15-9"><a href="#cb15-9" tabindex="-1"></a><span class="co"># Calculate the mode using the user function.</span></span>
+<span id="cb15-10"><a href="#cb15-10" tabindex="-1"></a>result <span class="ot">&lt;-</span> <span class="fu">getmode</span>(v)</span>
+<span id="cb15-11"><a href="#cb15-11" tabindex="-1"></a><span class="fu">print</span>(result)</span></code></pre></div>
+<pre><code>## [1] 34000</code></pre>
+</div>
+<div id="measures-of-dispersion" class="section level2">
+<h2>Measures of Dispersion</h2>
+<p>The <strong>range</strong> is the difference between the minimum and
+maximum values on a variable. The <strong>max</strong> command will give
+you the largest value, and the <strong>min</strong> command will give
+you smallest value. Combine these commands into one statement to give
+you the range.</p>
+<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" tabindex="-1"></a><span class="fu">max</span>(bank<span class="sc">$</span>Salary)<span class="sc">-</span><span class="fu">min</span>(bank<span class="sc">$</span>Salary)</span></code></pre></div>
+<pre><code>## [1] 70300</code></pre>
+<p>If you use the <em>range</em> command, it does not compute the
+difference for you. It merely provides you with the minimum and maximum
+values, and you would have to compute it yourself.</p>
+<div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" tabindex="-1"></a><span class="fu">range</span>(bank<span class="sc">$</span>Salary)</span></code></pre></div>
+<pre><code>## [1] 26700 97000</code></pre>
+<p>R can calculate the <strong>sample variance</strong> and
+<strong>sample standard deviation</strong> for quantitative variables.
+It <em>does not</em> calculate the population versions of these
+descriptive statistics.</p>
+<div class="sourceCode" id="cb21"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" tabindex="-1"></a><span class="fu">var</span>(bank<span class="sc">$</span>Salary)</span></code></pre></div>
+<pre><code>## [1] 126701001</code></pre>
+<div class="sourceCode" id="cb23"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" tabindex="-1"></a><span class="fu">sd</span>(bank<span class="sc">$</span>Salary)</span></code></pre></div>
+<pre><code>## [1] 11256</code></pre>
+</div>
+<div id="descriptive-statistics-for-specific-groups" class="section level2">
+<h2>Descriptive Statistics for Specific Groups</h2>
+<p>The previous commands provided descriptive statistics for all
+observations in the data set. However, what if you wanted to know if
+average salary differs depending upon certain employee characteristics,
+such as gender or education level? The descriptive statistics <em>per
+group</em> can be generated as well using the <code>by</code>
+command.</p>
+<p>In the following code, the dependent variable (the variable you want
+to calculate something about) is Salary. The <em>factor</em>, or
+grouping variable you want to use for the purpose or your analysis, is
+listed next. This is either Gender, IT_Job, or EducLev below. The
+command <code>mean</code> is found at the end to indicate the type of
+summary information desired. This can be changed to any kind of
+descriptive statistic (e.g., median, standard deviation, minimum,
+etc.).</p>
+<div class="sourceCode" id="cb25"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" tabindex="-1"></a><span class="fu">by</span>(bank<span class="sc">$</span>Salary, bank<span class="sc">$</span>Gender, mean)</span></code></pre></div>
+<pre><code>## bank$Gender: Female
+## [1] 37210
+## ------------------------------------------------------------------- 
+## bank$Gender: Male
+## [1] 45505</code></pre>
+<div class="sourceCode" id="cb27"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" tabindex="-1"></a><span class="fu">by</span>(bank<span class="sc">$</span>Salary, bank<span class="sc">$</span>IT_Job, mean)</span></code></pre></div>
+<pre><code>## bank$IT_Job: No
+## [1] 39883
+## ------------------------------------------------------------------- 
+## bank$IT_Job: Yes
+## [1] 40305</code></pre>
+<div style="page-break-after: always;"></div>
+<div class="sourceCode" id="cb29"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" tabindex="-1"></a><span class="fu">by</span>(bank<span class="sc">$</span>Salary, bank<span class="sc">$</span>EducLev, mean)</span></code></pre></div>
+<pre><code>## bank$EducLev: HS Diploma
+## [1] 35573
+## ------------------------------------------------------------------- 
+## bank$EducLev: Some College
+## [1] 34589
+## ------------------------------------------------------------------- 
+## bank$EducLev: College Degree
+## [1] 37520
+## ------------------------------------------------------------------- 
+## bank$EducLev: Some Grad
+## [1] 41438
+## ------------------------------------------------------------------- 
+## bank$EducLev: Grad Degree
+## [1] 47232</code></pre>
+</div>
+
+
+
+</div>
+</div>
+
+</div>
+
+<script>
+
+// add bootstrap table styles to pandoc tables
+function bootstrapStylePandocTables() {
+  $('tr.odd').parent('tbody').parent('table').addClass('table table-condensed');
+}
+$(document).ready(function () {
+  bootstrapStylePandocTables();
+});
+
+
+</script>
+
+<!-- tabsets -->
+
+<script>
+$(document).ready(function () {
+  window.buildTabsets("TOC");
+});
+
+$(document).ready(function () {
+  $('.tabset-dropdown > .nav-tabs > li').click(function () {
+    $(this).parent().toggleClass('nav-tabs-open');
+  });
+});
+</script>
+
+<!-- code folding -->
+
+<script>
+$(document).ready(function ()  {
+
+    // temporarily add toc-ignore selector to headers for the consistency with Pandoc
+    $('.unlisted.unnumbered').addClass('toc-ignore')
+
+    // move toc-ignore selectors from section div to header
+    $('div.section.toc-ignore')
+        .removeClass('toc-ignore')
+        .children('h1,h2,h3,h4,h5').addClass('toc-ignore');
+
+    // establish options
+    var options = {
+      selectors: "h1,h2,h3",
+      theme: "bootstrap3",
+      context: '.toc-content',
+      hashGenerator: function (text) {
+        return text.replace(/[.\\/?&!#<>]/g, '').replace(/\s/g, '_');
+      },
+      ignoreSelector: ".toc-ignore",
+      scrollTo: 0
+    };
+    options.showAndHide = true;
+    options.smoothScroll = true;
+
+    // tocify
+    var toc = $("#TOC").tocify(options).data("toc-tocify");
+});
+</script>
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>
