@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+
+<meta name="author" content="J. S. Akosa, F. Bilson Darku, J. Waddell, &amp; M. O’Callaghan" />
+
+
+<title>One-Way ANOVA and Post-Hoc Tests</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+<script src="../../assets/rmd/b82d238d4e31.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="stylesheet" href="../../assets/rmd/07b206e5a968.css">
+<script src="../../assets/rmd/6c264e0e0026.js"></script>
+<script src="../../assets/rmd/d86bff753be2.js"></script>
+<script src="../../assets/rmd/935cf1fbeff3.js"></script>
+<style>h1 {font-size: 34px;}
+h1.title {font-size: 38px;}
+h2 {font-size: 30px;}
+h3 {font-size: 24px;}
+h4 {font-size: 18px;}
+h5 {font-size: 16px;}
+h6 {font-size: 12px;}
+code {color: inherit; background-color: rgba(0, 0, 0, 0.04);}
+pre:not([class]) { background-color: white }</style>
+<script src="../../assets/rmd/5f29a324c8af.js"></script>
+<style type="text/css">
+
+.tocify {
+width: 20%;
+max-height: 90%;
+overflow: auto;
+margin-left: 2%;
+position: fixed;
+border: 1px solid #ccc;
+border-radius: 6px;
+}
+
+.tocify ul, .tocify li {
+list-style: none;
+margin: 0;
+padding: 0;
+border: none;
+line-height: 30px;
+}
+
+.tocify-header {
+text-indent: 10px;
+}
+
+.tocify-subheader {
+text-indent: 20px;
+display: none;
+}
+
+.tocify-subheader li {
+font-size: 12px;
+}
+
+.tocify-subheader .tocify-subheader {
+text-indent: 30px;
+}
+.tocify-subheader .tocify-subheader .tocify-subheader {
+text-indent: 40px;
+}
+.tocify-subheader .tocify-subheader .tocify-subheader .tocify-subheader {
+text-indent: 50px;
+}
+.tocify-subheader .tocify-subheader .tocify-subheader .tocify-subheader .tocify-subheader {
+text-indent: 60px;
+}
+
+.tocify .tocify-item > a, .tocify .nav-list .nav-header {
+margin: 0px;
+}
+
+.tocify .tocify-item a, .tocify .list-group-item {
+padding: 5px;
+}
+.tocify .nav-pills > li {
+float: none;
+}
+
+
+</style>
+<script src="../../assets/rmd/4e027e8c5976.js"></script>
+<script src="../../assets/rmd/77fb30a544a9.js"></script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<link rel="stylesheet" href="../../assets/rmd/6d4d02ea8060.css">
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+
+
+
+<style type="text/css">
+.main-container {
+max-width: 940px;
+margin-left: auto;
+margin-right: auto;
+}
+img {
+max-width:100%;
+}
+.tabbed-pane {
+padding-top: 12px;
+}
+.html-widget {
+margin-bottom: 20px;
+}
+button.code-folding-btn:focus {
+outline: none;
+}
+summary {
+display: list-item;
+}
+details > summary > p:only-child {
+display: inline;
+}
+pre code {
+padding: 0;
+}
+</style>
+
+
+
+<!-- tabsets -->
+
+<style type="text/css">
+.tabset-dropdown > .nav-tabs {
+display: inline-table;
+max-height: 500px;
+min-height: 44px;
+overflow-y: auto;
+border: 1px solid #ddd;
+border-radius: 4px;
+}
+.tabset-dropdown > .nav-tabs > li.active:before, .tabset-dropdown > .nav-tabs.nav-tabs-open:before {
+content: "\e259";
+font-family: 'Glyphicons Halflings';
+display: inline-block;
+padding: 10px;
+border-right: 1px solid #ddd;
+}
+.tabset-dropdown > .nav-tabs.nav-tabs-open > li.active:before {
+content: "\e258";
+font-family: 'Glyphicons Halflings';
+border: none;
+}
+.tabset-dropdown > .nav-tabs > li.active {
+display: block;
+}
+.tabset-dropdown > .nav-tabs > li > a,
+.tabset-dropdown > .nav-tabs > li > a:focus,
+.tabset-dropdown > .nav-tabs > li > a:hover {
+border: none;
+display: inline-block;
+border-radius: 4px;
+background-color: transparent;
+}
+.tabset-dropdown > .nav-tabs.nav-tabs-open > li {
+display: block;
+float: none;
+}
+.tabset-dropdown > .nav-tabs > li {
+display: none;
+}
+</style>
+
+<!-- code folding -->
+
+
+
+<style type="text/css">
+#TOC {
+margin: 25px 0px 20px 0px;
+}
+@media (max-width: 768px) {
+#TOC {
+position: relative;
+width: 100%;
+}
+}
+@media print {
+.toc-content {
+
+float: right;
+}
+}
+.toc-content {
+padding-left: 30px;
+padding-right: 40px;
+}
+div.main-container {
+max-width: 1200px;
+}
+div.tocify {
+width: 20%;
+max-width: 260px;
+max-height: 85%;
+}
+@media (min-width: 768px) and (max-width: 991px) {
+div.tocify {
+width: 25%;
+}
+}
+@media (max-width: 767px) {
+div.tocify {
+width: 100%;
+max-width: none;
+}
+}
+.tocify ul, .tocify li {
+line-height: 20px;
+}
+.tocify-subheader .tocify-item {
+font-size: 0.90em;
+}
+.tocify .list-group-item {
+border-radius: 0px;
+}
+</style>
+
+
+
+</head>
+
+<body>
+
+
+<div class="container-fluid main-container">
+
+
+<!-- setup 3col/9col grid for toc_float and main content  -->
+<div class="row">
+<div class="col-xs-12 col-sm-4 col-md-3">
+<div id="TOC" class="tocify">
+</div>
+</div>
+
+<div class="toc-content col-xs-12 col-sm-8 col-md-9">
+
+
+
+
+<div id="header">
+
+
+
+<h1 class="title toc-ignore">One-Way ANOVA and Post-Hoc Tests</h1>
+<h3 class="subtitle">ITAO 20200: Foundations of Statistics</h3>
+<h4 class="author"><em>J. S. Akosa, F. Bilson Darku, J. Waddell, &amp;
+M. O’Callaghan</em></h4>
+
+</div>
+
+
+<p><br></p>
+<div id="description" class="section level2">
+<h2>Description</h2>
+<p>Analysis of Variance (ANOVA) is one of the most versatile statistics
+ever developed, and we will see it in a few different places in this
+course. Its main attribute is the ability to parse out the variability
+components into what is due to various treatment effects versus what is
+due to sampling error. More specifically, the one way ANOVA is used to
+compare the means of three or more groups simultaneously without worry
+of inflating Type I Error rates.</p>
+</div>
+<div id="assumptions" class="section level2">
+<h2>Assumptions</h2>
+<p>Only one independent and one dependent variable should be used. The
+independent variable (the grouping variable) can have any number of
+levels, but the levels should be independent of one another; in other
+words, respondents cannot be included in more than one category (else a
+repeated-measures ANOVA needs to be performed). The dependent variable
+should be measured on an interval or ratio scale. The scores on the
+dependent variable should be normally distributed, and the variances of
+the populations from which the samples came should be equal.</p>
+</div>
+<div id="data-entry" class="section level2">
+<h2>Data Entry</h2>
+<p>For this test, two separate variable columns must be created, one for
+each observation. For this test, we will use the <code>Grades.csv</code>
+data. (This data set was also used in the Paired-Samples/Dependent
+<em>t</em> Test instruction sheet.) In this data set, there are five
+variables. <strong>Pretest</strong>, <strong>Midterm</strong>, and
+<strong>Final</strong> all represent scores obtained on those tests.
+<strong>Teacher</strong> is a grouping variable indicating which of
+three different instructors (1 = <em>Dr. NiceGuy</em>, 2 =
+<em>Dr. Funny</em>, 3 = <em>Dr. Genius</em>) taught the students.
+<strong>Required</strong> is another grouping variable indicating
+whether or not the class was an <em>elective</em> (0) or was
+<em>required</em> (1).</p>
+<p>In our example, we will use <strong>Teacher</strong> as our
+independent variable and <strong>Final</strong> as our dependent
+variable. This will allow us to determine if the instructor has any
+effect on the final exam grades in the course. A portion of the data is
+given below.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a>Grades <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">&quot;https://mendoza-stats.s3.amazonaws.com/grades.csv&quot;</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a><span class="fu">head</span>(Grades, <span class="at">n =</span> <span class="dv">5</span>) <span class="co"># First 5 observations</span></span></code></pre></div>
+<pre><code>##   Pretest Midterm Final Teacher Required
+## 1      56      75    77       1        1
+## 2      79      91    84       1        0
+## 3      68      82    81       1        1
+## 4      57      72    72       1        0
+## 5      70      81    76       1        1</code></pre>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="fu">tail</span>(Grades, <span class="at">n =</span> <span class="dv">5</span>) <span class="co"># Last 5 observations</span></span></code></pre></div>
+<pre><code>##    Pretest Midterm Final Teacher Required
+## 20      55      81    83       3        0
+## 21      80      93   100       3        1
+## 22      61      83    94       3        0
+## 23      77      95    92       3        1
+## 24      69      84    92       3        0</code></pre>
+</div>
+<div id="data-analysis-and-output" class="section level2">
+<h2>Data Analysis and Output</h2>
+<p>Our objective is to determine if the group means differ
+significantly, or if the sample means represent different populations.
+Before proceeding, let’s transform our group variable to factors.</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>Grades<span class="sc">$</span>Teacher <span class="ot">&lt;-</span> <span class="fu">factor</span>(Grades<span class="sc">$</span>Teacher, <span class="at">levels =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>),</span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>                         <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">&quot;Dr. NiceGuy&quot;</span>, <span class="st">&quot;Dr. Funny&quot;</span>, <span class="st">&quot;Dr. Genius&quot;</span>))</span></code></pre></div>
+<p>After the transformation, this is how our data should look like:</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="fu">head</span>(Grades, <span class="at">n =</span> <span class="dv">5</span>) <span class="co"># First 5 observations</span></span></code></pre></div>
+<pre><code>##   Pretest Midterm Final     Teacher Required
+## 1      56      75    77 Dr. NiceGuy        1
+## 2      79      91    84 Dr. NiceGuy        0
+## 3      68      82    81 Dr. NiceGuy        1
+## 4      57      72    72 Dr. NiceGuy        0
+## 5      70      81    76 Dr. NiceGuy        1</code></pre>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a><span class="fu">tail</span>(Grades, <span class="at">n =</span> <span class="dv">5</span>) <span class="co"># Last 5 observations</span></span></code></pre></div>
+<pre><code>##    Pretest Midterm Final    Teacher Required
+## 20      55      81    83 Dr. Genius        0
+## 21      80      93   100 Dr. Genius        1
+## 22      61      83    94 Dr. Genius        0
+## 23      77      95    92 Dr. Genius        1
+## 24      69      84    92 Dr. Genius        0</code></pre>
+<div id="some-basic-descriptive-statistics" class="section level3">
+<h3>Some Basic Descriptive Statistics</h3>
+<p>Now, let’s obtain some basic descriptive statistics based on the
+created group factors. We will use the <code>describeBy()</code>
+function in the <code>psych</code> package. (Note: If you do not have
+the psych package installed on your machine, install it before
+continuing.) For our data, we have:</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a><span class="fu">library</span>(psych)</span>
+<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a><span class="fu">describeBy</span>(Grades<span class="sc">$</span>Final, Grades<span class="sc">$</span>Teacher, <span class="at">fast =</span> <span class="cn">TRUE</span>)</span></code></pre></div>
+<pre><code>## 
+##  Descriptive statistics by group 
+## group: Dr. NiceGuy
+##    vars n mean   sd median min max range skew kurtosis   se
+## X1    1 8   79 4.78     79  72  86    14 0.05    -1.61 1.69
+## ------------------------------------------------------------------- 
+## group: Dr. Funny
+##    vars n  mean   sd median min max range  skew kurtosis   se
+## X1    1 8 84.12 8.87     86  69  95    26 -0.36    -1.42 3.14
+## ------------------------------------------------------------------- 
+## group: Dr. Genius
+##    vars n  mean   sd median min max range  skew kurtosis   se
+## X1    1 8 90.75 6.96     92  79 100    21 -0.38    -1.32 2.46</code></pre>
+</div>
+<div id="one-way-anova-test" class="section level3">
+<h3>One-Way ANOVA Test</h3>
+<p>Next, let’s perform our ANOVA test. We wish to test the hypotheses:
+<span class="math display">\[H_0: \mu_1 = \mu_2 = \mu_3\]</span> <span class="math display">\[H_a: \text{at least one } \mu_i \text{ is
+different}\]</span> For this test, we must identify the dependent and
+independent variables. We will be using the <code>aov()</code> function
+in R. The first argument is our dependent variable, and the second
+argument is the independent variable. For our data, the
+<code>aov()</code> function is utilized as follows:</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a><span class="co"># One-way ANOVA for Final scores and Teacher</span></span>
+<span id="cb12-2"><a href="#cb12-2" tabindex="-1"></a>Finals_ANOVA <span class="ot">&lt;-</span> <span class="fu">aov</span>(Final <span class="sc">~</span> Teacher, <span class="at">data =</span> Grades) <span class="co"># Save results into an object </span></span>
+<span id="cb12-3"><a href="#cb12-3" tabindex="-1"></a><span class="fu">summary</span>(Finals_ANOVA) <span class="co"># summary() function displays the results of the analysis</span></span></code></pre></div>
+<pre><code>##             Df Sum Sq Mean Sq F value Pr(&gt;F)  
+## Teacher      2  555.3  277.63   5.551 0.0116 *
+## Residuals   21 1050.4   50.02                 
+## ---
+## Signif. codes:  0 &#39;***&#39; 0.001 &#39;**&#39; 0.01 &#39;*&#39; 0.05 &#39;.&#39; 0.1 &#39; &#39; 1</code></pre>
+<p>The source table should be interpreted in the same way that we
+discussed in lecture, noting that what our text calls “Treatment”, R
+calls it the name of the independent variable (in this case,
+<code>Teacher</code>), and what our text calls “Error”, R calls
+<code>Residuals</code>.</p>
+</div>
+</div>
+<div id="interpreting-the-anova-source-table" class="section level2">
+<h2>Interpreting the ANOVA Source Table</h2>
+<p>The <code>F value</code> column gives us the obtained test statistic,
+and the <code>Pr(&gt;F)</code> column indicates the <em>exact one-tailed
+p-value</em> of our obtained test statistic. If this <span class="math inline">\(p-\)</span>value is less than our alpha level
+(0.05 here), then we have determined that there is a statistically
+significant difference between our groups. If this <span class="math inline">\(p-\)</span>value is greater than our alpha level,
+then we retain the null hypothesis and state that the evidence is
+inconclusive. <strong><em>If the null hypothesis is retained, then there
+is no reason to continue to process post-hoc
+information.</em></strong></p>
+</div>
+<div id="post-hoc-analysis" class="section level2">
+<h2>Post-Hoc Analysis</h2>
+<p>Our analysis produced a statistically significant result. Therefore,
+it is appropriate to investigate further with post-hoc testing. There
+are many ways in which post-hoc testing can be done. We will be using
+<strong>pairwise comparison</strong> post-hoc procedures in this class,
+meaning that we will make comparisons between two group means to
+determine if they are statistically different from one another. For our
+post-hoc testing, our null hypothesis suggests that there is no
+difference between means being evaluated <span class="math inline">\((H_0:\mu_a = \mu_b)\)</span>, or that the
+difference between those means would be zero <span class="math inline">\((H_0: \mu_a - \mu_b = 0)\)</span>.</p>
+<div id="tukeys-hsd" class="section level3">
+<h3>Tukey’s HSD</h3>
+<p>Remember that Tukey’s HSD (Honestly Significant Difference) is
+calculated to determine which groups are significantly different from
+one another after an omnibus <span class="math inline">\(F\)</span> test
+has been rejected. The HSD is the minimum value that needs to be
+observed between two means before we say those groups are statistically
+and significantly different. R does not report this minimum value, but
+it uses the minimum value in its determination.</p>
+<p>We will use the <code>TukeyHSD()</code> function in R for this
+post-hoc testing. The <code>TukeyHSD()</code> takes the fitted ANOVA as
+an argument and it is utilized as follows:</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a><span class="fu">TukeyHSD</span>(Finals_ANOVA,        <span class="co"># Takes the fitted ANOVA as an argument</span></span>
+<span id="cb14-2"><a href="#cb14-2" tabindex="-1"></a>         <span class="at">conf.level =</span> <span class="fl">0.95</span>)   <span class="co"># confidence level = 1 - alpha</span></span></code></pre></div>
+<pre><code>##   Tukey multiple comparisons of means
+##     95% family-wise confidence level
+## 
+## Fit: aov(formula = Final ~ Teacher, data = Grades)
+## 
+## $Teacher
+##                          diff       lwr      upr     p adj
+## Dr. Funny-Dr. NiceGuy   5.125 -3.788153 14.03815 0.3348406
+## Dr. Genius-Dr. NiceGuy 11.750  2.836847 20.66315 0.0086949
+## Dr. Genius-Dr. Funny    6.625 -2.288153 15.53815 0.1711222</code></pre>
+<p>The results provide us with the mean difference for each pairing with
+corresponding confidence interval and Tukey adjusted <span class="math inline">\(p-\)</span>values. The <code>diff</code> column
+provide the mean difference between the stated groups. The
+<code>lwr</code> and <code>upr</code> columns provide the lower and
+upper bound estimates of the confidence interval (respectively) for the
+mean difference between those groups. The <code>p adj</code> provides
+the Tukey adjusted <span class="math inline">\(p-\)</span>value for each
+pairwise comparison.</p>
+<p>There are two ways of determining if the differences are
+statistically significant from this output. First, if the confidence
+interval contains zero (the null value), then it is a possible true mean
+difference for this pairwise comparison. As such, the respective two
+group means are not significantly different. If zero is outside of the
+confidence interval, then we can conclude that the groups are
+significantly different. Alternatively, we can use the adjusted <span class="math inline">\(p-\)</span>values for decision making. If the
+adjusted <span class="math inline">\(p\)</span>-value is less than or
+equal to our chosen experimentwise alpha level (here, 0.05), then the
+respective two group means are statistically different.</p>
+<div style="page-break-after: always;"></div>
+<p>For instance, the average final exam score for Dr. Genius is
+significantly different from that of Dr. NiceGuy. We can tell that the
+sample mean for Dr. NiceGuy is lower than the sample mean for Dr. Genius
+because the <code>diff</code> value is positive. The mean difference
+between Dr. NiceGuy and Dr. Genius is <span class="math inline">\(11.750\)</span>. The confidence interval
+surrounding this mean difference extends from <span class="math inline">\(2.837\)</span> to <span class="math inline">\(20.663\)</span>. Zero is not included in this
+interval, and thus it is not a likely value for the true difference
+between these means. Alternatively, the adjusted <span class="math inline">\(p-\)</span>value for this comparison is 0.009
+(rounded), which is less than our chosen alpha level of 0.05. This would
+also lead us to reject the null hypothesis.</p>
+</div>
+<div id="unadjusted-fishers-lsd" class="section level3">
+<h3>Unadjusted Fisher’s LSD</h3>
+<p>Like the Tukey’s HSD, unadjusted Fisher’s LSD (Least Significant
+Difference) is calculated to determine which groups are significantly
+different from one another after an omnibus <span class="math inline">\(F\)</span> test has been rejected. The LSD is also
+the minimum value that needs to be observed between two means before we
+say those groups are statistically significantly different. <strong>***
+However, since no adjustments have been made, this post-hoc test grossly
+inflates the Type I Error rate if multiple comparisons are sought and
+the results are evaluated as shown. Therefore, an output adjustment must
+be performed before using these results.*** </strong></p>
+<p>We will use the <code>pairwise.t.test()</code> function in R for this
+post-hoc testing. The <code>pairwise.t.test()</code> takes a response
+variable (dependent variable) and the grouping variable or factor
+(independent variable) as arguments.
+<!-- The *generic usage* of this function is as follows: -->
+<!-- ```{r eval=FALSE} -->
+<!-- pairwise.t.test(x, # x : response vector (dependent var) -->
+<!--                 g, # g : grouping vector or factor (independent var) -->
+<!--                 p.adjust.method = p.adjust.methods, -->
+<!--                 alternative = c("two.sided", "less", "greater") -->
+<!--                 ) --> <!-- ``` --></p>
+<!-- Here, the value for `p.adjust.methods` is set to one of "none" (for Fisher's unadjusted LSD) or "bonferroni" (for Bonferroni Adjusted LSD). The `alternative` option is set to "two.sided" for a two-tailed test, "less" for a lower tailed test and "greater" for an upper tailed test. -->
+<p>Using unadjusted LSD for our data we have:</p>
+<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" tabindex="-1"></a><span class="fu">pairwise.t.test</span>(Grades<span class="sc">$</span>Final,             <span class="co"># dependent variable</span></span>
+<span id="cb16-2"><a href="#cb16-2" tabindex="-1"></a>                Grades<span class="sc">$</span>Teacher,           <span class="co"># independent variable</span></span>
+<span id="cb16-3"><a href="#cb16-3" tabindex="-1"></a>                <span class="at">p.adjust.method =</span> <span class="st">&quot;none&quot;</span>, <span class="co"># &quot;none&quot; means unadjusted LSD</span></span>
+<span id="cb16-4"><a href="#cb16-4" tabindex="-1"></a>                <span class="at">alternative =</span> <span class="st">&quot;two.sided&quot;</span>)   </span></code></pre></div>
+<pre><code>## 
+##  Pairwise comparisons using t tests with pooled SD 
+## 
+## data:  Grades$Final and Grades$Teacher 
+## 
+##            Dr. NiceGuy Dr. Funny
+## Dr. Funny  0.1620      -        
+## Dr. Genius 0.0032      0.0750   
+## 
+## P value adjustment method: none</code></pre>
+<p>The results are given in terms of a matrix of <span class="math inline">\(p\)</span>-values. In order to interpret the
+output correctly from an unadjusted LSD, <strong>you should multiply the
+<span class="math inline">\(p-\)</span>values by the overall number of
+multiple comparisons made in your study</strong>. In this case, up to
+three pairwise comparisons can be made, but not all need be. Thus, each
+<span class="math inline">\(p-\)</span>value is utilized by itself (see
+below) or is multiplied by 2 or 3 depending on how many comparisons are
+sought. Once you have done that, you can compare your overall results
+against your alpha level (here, 0.05).</p>
+<p>Based on this output, we have:</p>
+<table>
+<colgroup>
+<col width="37%" />
+<col width="27%" />
+<col width="17%" />
+<col width="17%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left"></th>
+<th align="center"><strong>Unadjusted <em>p</em>-value (okay to use for
+1 intended pot-hoc pairwise comparison)</strong></th>
+<th align="center"><strong>Adjusted <em>p</em>-values for 2 pairwise
+comparison</strong></th>
+<th align="center"><strong>Adjusted <em>p</em>-values for 3 pairwise
+comparison</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Dr. NiceGuy vs Dr. Funny</td>
+<td align="center">0.1620</td>
+<td align="center">0.3240</td>
+<td align="center">0.4860</td>
+</tr>
+<tr class="even">
+<td align="left">Dr. NiceGuy vs Dr. Genius</td>
+<td align="center">0.0032*</td>
+<td align="center">0.0064*</td>
+<td align="center">0.0096*</td>
+</tr>
+<tr class="odd">
+<td align="left">Dr. Funny vs Dr. Genius</td>
+<td align="center">0.0750</td>
+<td align="center">0.1500</td>
+<td align="center">0.2250</td>
+</tr>
+</tbody>
+</table>
+<p>Regardless of the number of intended pairwise comparisons, there is
+only one statistically significant mean difference even after our
+adjustments: Dr. NiceGuy and Dr. Genius. There are no other
+statistically significant differences between the groups.</p>
+</div>
+<div id="bonferroni-adjusted-lsd" class="section level3">
+<h3>Bonferroni Adjusted LSD</h3>
+<p>The Bonferroni adjusted LSD (Least Significant Difference) is also
+calculated to determine which groups are significantly different from
+one another after an omnibus <span class="math inline">\(F\)</span> test
+has been rejected. This test <strong>has been</strong> adjusted for all
+possible pairwise comparisons, and therefore the output can be used as
+it is to indicate which groups differ significantly from one another. As
+noted previously, the LSD is the minimum value that needs to be observed
+between two means before we say those groups are statistically
+significantly different. R does not report the calculated LSD value, but
+it does provide the <span class="math inline">\(p\)</span>-values to be
+utilized for making a decision based on our alpha level (here, 0.05). We
+will utilize the <code>pairwise.t.test()</code> function again but with
+only one modification for the Bonferroni adjusted LSD as follows:</p>
+<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" tabindex="-1"></a><span class="fu">pairwise.t.test</span>(Grades<span class="sc">$</span>Final,                   <span class="co"># dependent variable</span></span>
+<span id="cb18-2"><a href="#cb18-2" tabindex="-1"></a>                Grades<span class="sc">$</span>Teacher,                 <span class="co"># independent variable</span></span>
+<span id="cb18-3"><a href="#cb18-3" tabindex="-1"></a>                <span class="at">p.adjust.method =</span> <span class="st">&quot;bonferroni&quot;</span>, <span class="co"># Bonferroni adjusted LSD</span></span>
+<span id="cb18-4"><a href="#cb18-4" tabindex="-1"></a>                <span class="at">alternative =</span> <span class="st">&quot;two.sided&quot;</span>)   </span></code></pre></div>
+<pre><code>## 
+##  Pairwise comparisons using t tests with pooled SD 
+## 
+## data:  Grades$Final and Grades$Teacher 
+## 
+##            Dr. NiceGuy Dr. Funny
+## Dr. Funny  0.4861      -        
+## Dr. Genius 0.0097      0.2250   
+## 
+## P value adjustment method: bonferroni</code></pre>
+<p>Similar to the unadjusted LSD, the results are given as a matrix of
+the Bonferroni adjusted <span class="math inline">\(p\)</span>-values.
+To determine if the differences are statistically significant, compare
+the adjusted <span class="math inline">\(p\)</span>-values to the alpha
+level. If the adjusted <span class="math inline">\(p\)</span>-value is
+less than or equal to our chosen alpha level then the respective two
+group means are statistically different.</p>
+<p>Look at the comparison between Dr. NiceGuy and Dr. Genius. The
+average final exam score for Dr. NiceGuy is significantly different from
+that of Dr. Genius, with Dr. Genius’s students earning the higher
+average. The <span class="math inline">\(p\)</span>-value for this
+comparison is 0.0097, which is less than our chosen alpha level of 0.05.
+(<strong>Note:</strong> The <span class="math inline">\(p-\)</span>values reported in the Bonferroni
+adjusted section match (within rounding error) the adjusted <span class="math inline">\(p-\)</span>values from the LSD section above when
+all pairwise comparisons are made.)</p>
+</div>
+</div>
+<div id="writing-your-results" class="section level2">
+<h2>Writing Your Results</h2>
+<p>To convey your results properly, you need to know the <span class="math inline">\(F\)</span> value, the degrees of freedom, and the
+<span class="math inline">\(p\)</span>-value of the test statistic. You
+should also have at least one of the post-hoc tests at your disposal. It
+would be helpful to have the mean and standard deviation of the groups
+as well. An example of how to convey these results is as follows:</p>
+<blockquote>
+<p>A one way analysis of variance was conducted to determine if final
+exam scores were influenced by instructor, and the results were
+statistically significant, (<span class="math inline">\(F(2,21)=5.551,\
+p=0.0116\)</span>). Tukey’s HSD was used to probe the significant
+effect. It was determined that the average final exam grade for students
+who took the class with Dr. NiceGuy (<span class="math inline">\(\bar{x}=79.00\)</span>, <span class="math inline">\(s=4.78\)</span>) was significantly lower than the
+average grade for students who took the class with Dr. Genius (<span class="math inline">\(\bar{x}=90.75\)</span>, <span class="math inline">\(s=6.96\)</span>). No significant differences were
+observed between either of these two professors and Dr. Funny (<span class="math inline">\(\bar{x}=84.12\)</span>, <span class="math inline">\(s=8.87\)</span>).</p>
+</blockquote>
+</div>
+<div id="practice-on-your-own" class="section level2">
+<h2>Practice on Your Own</h2>
+<p>Read the file called <code>paintdrying.csv</code> into R. This data
+is a modified version of problem 11 from chapter 13. Four different
+paints are advertised as having the same drying time. To check the
+manufacturers’ claims, five samples were tested for each of the paints.
+The time (in minutes) until the paint was dry enough to apply a second
+coat was recorded. Using <span class="math inline">\(\alpha=0.05\)</span>, determine whether or not the
+mean drying time is the same for each brand of paint.</p>
+<p>Use the following code to import the dataset into R:</p>
+<div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" tabindex="-1"></a>PaintDrying <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">&quot;https://mendoza-stats.s3.amazonaws.com/paintdrying.csv&quot;</span>)</span></code></pre></div>
+<ol style="list-style-type: decimal">
+<li>Find and complete the summary statistics table below:</li>
+</ol>
+<table>
+<colgroup>
+<col width="33%" />
+<col width="25%" />
+<col width="20%" />
+<col width="20%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Paint</th>
+<th align="center">Sample Size, <span class="math inline">\(n\)</span></th>
+<th align="center">Sample Mean, <span class="math inline">\(\bar{x}\)</span></th>
+<th align="center">Sample Std Dev, <span class="math inline">\(s\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Paint 1</td>
+<td align="center"></td>
+<td align="center"></td>
+<td align="center"></td>
+</tr>
+<tr class="even">
+<td align="left">Paint 2</td>
+<td align="center"></td>
+<td align="center"></td>
+<td align="center"></td>
+</tr>
+<tr class="odd">
+<td align="left">Paint 3</td>
+<td align="center"></td>
+<td align="center"></td>
+<td align="center"></td>
+</tr>
+<tr class="even">
+<td align="left">Paint 4</td>
+<td align="center"></td>
+<td align="center"></td>
+<td align="center"></td>
+</tr>
+</tbody>
+</table>
+<ol start="2" style="list-style-type: decimal">
+<li>What are the null and alternative hypotheses for this test?</li>
+<li>Generate the ANOVA source table.</li>
+<li>What are your decision and conclusion for this test? Does the
+manufacturer of a paint has an effect on the drying times? Write your
+results in proper statistical notation.</li>
+<li>Is a post-hoc analysis necessary? If yes,
+<ol style="list-style-type: lower-alpha">
+<li>conduct Tukey’s HSD and Bonferroni adjusted LSD tests.</li>
+<li>compare your results from the two post-hoc tests.</li>
+<li>what conclusion can you draw from the post-hoc tests.</li>
+</ol></li>
+</ol>
+</div>
+
+
+
+</div>
+</div>
+
+</div>
+
+<script>
+
+// add bootstrap table styles to pandoc tables
+function bootstrapStylePandocTables() {
+  $('tr.odd').parent('tbody').parent('table').addClass('table table-condensed');
+}
+$(document).ready(function () {
+  bootstrapStylePandocTables();
+});
+
+
+</script>
+
+<!-- tabsets -->
+
+<script>
+$(document).ready(function () {
+  window.buildTabsets("TOC");
+});
+
+$(document).ready(function () {
+  $('.tabset-dropdown > .nav-tabs > li').click(function () {
+    $(this).parent().toggleClass('nav-tabs-open');
+  });
+});
+</script>
+
+<!-- code folding -->
+
+<script>
+$(document).ready(function ()  {
+
+    // temporarily add toc-ignore selector to headers for the consistency with Pandoc
+    $('.unlisted.unnumbered').addClass('toc-ignore')
+
+    // move toc-ignore selectors from section div to header
+    $('div.section.toc-ignore')
+        .removeClass('toc-ignore')
+        .children('h1,h2,h3,h4,h5').addClass('toc-ignore');
+
+    // establish options
+    var options = {
+      selectors: "h1,h2,h3",
+      theme: "bootstrap3",
+      context: '.toc-content',
+      hashGenerator: function (text) {
+        return text.replace(/[.\\/?&!#<>]/g, '').replace(/\s/g, '_');
+      },
+      ignoreSelector: ".toc-ignore",
+      scrollTo: 0
+    };
+    options.showAndHide = true;
+    options.smoothScroll = true;
+
+    // tocify
+    var toc = $("#TOC").tocify(options).data("toc-tocify");
+});
+</script>
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

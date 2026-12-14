@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One-Way ANOVA II | Foundations of Statistics</title>
+<meta name="description" content="Which pairs differ? Post-hoc testing with Fisher&#x27;s LSD, Bonferroni, and Tukey&#x27;s HSD.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root { --navy:#0c2340; --gold:#c9972c; --red:#be1e2d; --green:#00803c; --blue:#005ab4;
+          --ink:#212121; --mute:#6e7681; --paper:#f4f6f9; --line:#d6dce4; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:Roboto, Arial, sans-serif; color:var(--ink); background:#fff; line-height:1.6; }
+  a { color:var(--blue); }
+  header { background:var(--navy); color:#fff; }
+  .wrap { max-width:960px; margin:0 auto; padding-left:24px; padding-right:24px; }
+  .top { display:flex; align-items:center; justify-content:space-between; padding:18px 0; }
+  .brand { display:flex; align-items:center; gap:10px; color:#fff; text-decoration:none; font-weight:700; letter-spacing:.04em; font-size:14px; }
+  .brand small { display:block; font-weight:400; letter-spacing:0; opacity:.8; }
+  .back { color:#fff; opacity:.8; font-size:14px; text-decoration:none; }
+  .back:hover { opacity:1; text-decoration:underline; }
+  .hero { padding:40px 0 48px; }
+  .hero .code { font-family:'Roboto Mono', monospace; font-size:13px; color:var(--gold); letter-spacing:.06em; }
+  .hero h1 { margin:6px 0 10px; font-size:40px; line-height:1.15; }
+  .hero p { margin:0; max-width:640px; opacity:.85; }
+  .bar { width:64px; height:4px; background:var(--gold); margin:20px 0 0; }
+  main { padding:40px 0 56px; }
+  h2 { color:var(--gold); font-size:24px; margin:0 0 14px; }
+  section { margin-bottom:44px; }
+  .card { border:1px solid var(--line); border-top:3px solid var(--navy); border-radius:8px; padding:20px 24px; background:#fff; }
+  .objectives { list-style:none; padding:0; margin:0; display:grid; grid-template-columns:1fr 1fr; gap:10px 28px; }
+  .objectives li { position:relative; padding-left:26px; }
+  .objectives li::before { content:"\2713"; position:absolute; left:0; top:0; color:var(--green); font-weight:700; }
+  .lessons { display:grid; gap:14px; }
+  .lesson { display:flex; align-items:center; gap:18px; border:1px solid var(--line); border-radius:8px; padding:16px 20px; text-decoration:none; color:inherit; transition:border-color .15s, box-shadow .15s; }
+  .lesson:hover { border-color:var(--navy); box-shadow:0 2px 10px rgba(12,35,64,.08); }
+  .num { font-size:28px; font-weight:700; color:var(--blue); min-width:44px; }
+  .lesson h3 { margin:0; font-size:18px; color:var(--navy); }
+  .lesson p { margin:2px 0 0; color:var(--mute); font-size:14px; }
+  .note { color:var(--mute); font-size:14px; margin-top:12px; }
+  .books { list-style:none; padding:0; margin:0; display:grid; gap:10px; }
+  .books li { padding-left:16px; border-left:3px solid var(--line); }
+  footer { border-top:1px solid var(--line); padding:20px 0; color:var(--mute); font-size:13px; }
+  @media (max-width:700px) { .objectives { grid-template-columns:1fr; } .hero h1 { font-size:30px; } }
+  .mat { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .dl { display:flex; align-items:center; gap:14px; border:1px solid var(--line); border-radius:8px; padding:16px 18px; text-decoration:none; color:inherit; transition:border-color .15s, box-shadow .15s; }
+  .dl:hover { border-color:var(--navy); box-shadow:0 2px 10px rgba(12,35,64,.08); }
+  .ic { width:42px; height:42px; border-radius:8px; display:flex; align-items:center; justify-content:center; color:#fff; font-weight:700; font-size:12px; letter-spacing:.03em; flex:none; }
+  .dl h3 { margin:0; font-size:16px; color:var(--navy); }
+  .dl p { margin:2px 0 0; color:var(--mute); font-size:13px; }
+  main code { font-family:'Roboto Mono', monospace; font-size:.9em; background:#f1f3f6; padding:1px 4px; border-radius:3px; }
+  .mat3 { grid-template-columns:1fr 1fr 1fr; }
+  @media (max-width:700px) { .mat, .mat3 { grid-template-columns:1fr; } }
+  .pager { display:flex; justify-content:space-between; border-top:1px solid var(--line); padding-top:18px; font-size:15px; }
+  .pager a { text-decoration:none; font-weight:500; }
+
+  .unit { margin-bottom:34px; }
+  .unit h3.uh { font-size:15px; letter-spacing:.06em; text-transform:uppercase; color:var(--navy); margin:0 0 12px; }
+  .unit h3.uh span { color:var(--mute); font-weight:400; text-transform:none; letter-spacing:0; margin-left:8px; }
+  .lessons2 { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  @media (max-width:700px) { .lessons2 { grid-template-columns:1fr; } }
+  .lesson.rl { border-style:dashed; }
+  .lesson.rl .num { color:var(--green); }
+  .soon { display:grid; grid-template-columns:1fr 1fr; gap:10px 28px; list-style:none; padding:0; margin:0; color:var(--mute); }
+  @media (max-width:700px) { .soon { grid-template-columns:1fr; } }
+  .soon li { padding-left:16px; border-left:3px solid var(--line); }
+  .pill { display:inline-block; font-size:12px; font-weight:700; color:var(--gold); border:1px solid var(--gold); border-radius:999px; padding:0 8px; margin-left:8px; vertical-align:2px; }
+  .topics { list-style:none; padding:0; margin:0; display:grid; grid-template-columns:1fr 1fr; gap:10px 28px; }
+  .topics li { position:relative; padding-left:22px; }
+  .topics li::before { content:""; position:absolute; left:0; top:.55em; width:9px; height:9px; border-radius:2px; background:var(--gold); }
+  @media (max-width:700px) { .topics { grid-template-columns:1fr; } }
+  .sub { font-size:15px; color:var(--navy); margin:22px 0 10px; }
+  .card p + p { margin-top:10px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <a class="brand" href="../../">
+        <svg width="30" height="26" viewBox="0 0 30 26" aria-hidden="true">
+          <path d="M2 20 C 8 20, 10 4, 15 4 S 22 20, 28 20" fill="none" stroke="#fff" stroke-width="1.6"/>
+          <g fill="#fff"><rect x="4" y="17" width="3.4" height="7" rx=".6"/><rect x="8.6" y="12" width="3.4" height="12" rx=".6"/>
+          <rect x="18" y="12" width="3.4" height="12" rx=".6"/><rect x="22.6" y="17" width="3.4" height="7" rx=".6"/></g>
+          <rect x="13.3" y="8" width="3.4" height="16" rx=".6" fill="#c9972c"/>
+        </svg>
+        <span>FOUNDATIONS<small>of Statistics</small></span>
+      </a>
+      <a class="back" href="../../">&larr; All lessons</a>
+    </div>
+    <div class="hero">
+      <div class="code">LESSON 13B &middot; UNIT 2</div>
+      <h1>One-Way ANOVA II</h1>
+      <p>Foundations of Statistics &middot; Dr. Josephine Sarpong Akosa</p>
+      <div class="bar"></div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section>
+    <h2>About This Lesson</h2>
+    <div class="card"><p style="margin:0">This lesson introduces the one-way Analysis of Variance (ANOVA), a powerful inferential technique used to compare the means of three or more independent groups. Unlike a series of t-tests, ANOVA allows us to test for overall differences among group means while controlling for the increased risk of Type I errors that comes with multiple comparisons. We&#x27;ll delve into the underlying principles of ANOVA, including the concepts of between-group and within-group variability, and learn how to interpret the F-statistic. Crucially, if a significant overall difference is found, we will then explore various post-hoc tests (such as Tukey&#x27;s HSD or Bonferroni) which are designed to pinpoint exactly which specific group means differ significantly from each other.</p></div>
+  </section>
+
+  <section>
+    <h2>Learning Objectives</h2>
+    <p style="margin-top:0">At the end of this lesson, you will be able to:</p>
+    <ul class="objectives">
+<li>Explain the purpose of a one-way ANOVA and determine when it is the suitable statistical method to apply.</li>
+<li>Explain the logic behind ANOVA by partitioning variance.</li>
+<li>Formulate the null and alternative hypotheses for a one-way ANOVA.</li>
+<li>Compute the various components of an ANOVA table needed for testing of population means.</li>
+<li>Identify different types of post-hoc tests (Fisher’s LSD, Bonferroni adjustment, Tukey’s HSD) and understand when each is most appropriate.</li>
+<li>Understand the concept of experimentwise error rate and how post-hoc tests attempt to control it.</li>
+<li>Interpret the results of post-hoc tests.</li>
+<li>Draw meaningful conclusions from the results of ANOVA and post-hoc tests in the context of the research question.</li>
+</ul>
+  </section>
+
+  <section>
+    <h2>Materials</h2>
+    <div class="mat">
+<a class="dl" href="Lesson-13B-Slides.pdf">
+<div class="ic" style="background:var(--red)">PDF</div>
+<div><h3>Lecture Slides</h3><p>One-Way ANOVA II</p></div>
+</a>
+<a class="dl" href="Lesson-13B-Worksheet.pdf">
+<div class="ic" style="background:var(--blue)">PDF</div>
+<div><h3>In-Class Worksheet</h3><p>Questions to work through in class</p></div>
+</a>
+<a class="dl" href="Lesson-13B-Practice.pdf">
+<div class="ic" style="background:var(--gold)">PDF</div>
+<div><h3>Practice Problems</h3><p>Extra practice outside class</p></div>
+</a>
+</div>
+  </section>
+
+  <nav class="pager"><a href="../lesson-13a/">&larr; Lesson 13A</a><a href="../lesson-13c/">Lesson 13C &rarr;</a></nav>
+
+</main>
+
+<footer>
+  <div class="wrap">&copy; 2026 Josephine Sarpong Akosa &middot; <a href="https://jsakosa.github.io/">jsakosa.github.io</a> &middot; <a href="https://jsakosa.github.io/teaching/">All teaching resources</a></div>
+</footer>
+</body>
+</html>
